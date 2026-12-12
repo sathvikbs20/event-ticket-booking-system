@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment & Local Database
+.env
+*.db
+*.db-shm
+*.db-wal
+backend/data/
+
+# Build & Coverage Outputs
+dist/
+coverage/
+frontend/dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
