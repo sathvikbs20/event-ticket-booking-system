@@ -1,12 +1,4 @@
-import { AppError } from '../middleware/errorHandler.js';
-
-function parsePositiveId(rawId) {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new AppError('Invalid event ID', 400);
-  }
-  return id;
-}
+import { parsePositiveId } from '../utils/validators.js';
 
 /**
  * HTTP request handlers for event endpoints.
@@ -43,7 +35,7 @@ export function createEventController(eventService) {
 
     update: (req, res, next) => {
       try {
-        const id = parsePositiveId(req.params.id);
+        const id = parsePositiveId(req.params.id, 'event ID');
         const event = eventService.updateEvent(id, req.body || {});
         res.status(200).json({ event });
       } catch (err) {
@@ -53,7 +45,7 @@ export function createEventController(eventService) {
 
     addSeats: (req, res, next) => {
       try {
-        const id = parsePositiveId(req.params.id);
+        const id = parsePositiveId(req.params.id, 'event ID');
         const event = eventService.addSeats(id, req.body?.seats);
         res.status(200).json({ event });
       } catch (err) {
@@ -63,7 +55,7 @@ export function createEventController(eventService) {
 
     remove: (req, res, next) => {
       try {
-        const id = parsePositiveId(req.params.id);
+        const id = parsePositiveId(req.params.id, 'event ID');
         eventService.deleteEvent(id);
         res.status(200).json({ message: 'Event deleted successfully' });
       } catch (err) {

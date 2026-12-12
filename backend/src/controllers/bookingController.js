@@ -1,12 +1,4 @@
-import { AppError } from '../middleware/errorHandler.js';
-
-function parsePositiveId(rawId, label = 'ID') {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new AppError(`Invalid ${label}`, 400);
-  }
-  return id;
-}
+import { parsePositiveId } from '../utils/validators.js';
 
 /**
  * HTTP request handlers for booking endpoints.
