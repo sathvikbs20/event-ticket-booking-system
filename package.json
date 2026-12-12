@@ -1,0 +1,13 @@
+{
+  "name": "event-ticket-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack Event Ticket Booking System built with TDD",
+  "scripts": {
+    "test": "npm --prefix backend test",
+    "test:coverage": "npm --prefix backend run test:coverage",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}
