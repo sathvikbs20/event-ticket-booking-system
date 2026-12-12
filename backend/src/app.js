@@ -1,6 +1,11 @@
 import express from 'express';
 import cors from 'cors';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { createAuthenticate } from './middleware/authMiddleware.js';
+import { UserRepository } from './repositories/userRepository.js';
+import { AuthService } from './services/authService.js';
+import { createAuthController } from './controllers/authController.js';
+import { createAuthRouter } from './routes/authRoutes.js';
 
 /**
  * Creates and configures the Express application instance.
@@ -9,7 +14,12 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
  * @param {{ db: import('node:sqlite').DatabaseSync, jwtSecret?: string, jwtExpiresIn?: string, corsOrigin?: string }} options
  * @returns {import('express').Express}
  */
-export function createApp({ db, jwtSecret, jwtExpiresIn, corsOrigin = '*' }) {
+export function createApp({
+  db,
+  jwtSecret = 'dev-event-ticket-booking-secret-key',
+  jwtExpiresIn = '24h',
+  corsOrigin = '*',
+}) {
   const app = express();
 
   app.use(cors({ origin: corsOrigin }));
@@ -19,15 +29,18 @@ export function createApp({ db, jwtSecret, jwtExpiresIn, corsOrigin = '*' }) {
     res.json({ status: 'ok' });
   });
 
-  // Feature routes will be mounted here as each TDD slice is implemented.
+  // Wire repositories, services, and middleware
+  const userRepository = new UserRepository(db);
+  const authService = new AuthService({ userRepository, jwtSecret, jwtExpiresIn });
+  const authenticate = createAuthenticate(jwtSecret, userRepository);
+  const authController = createAuthController(authService);
+
+  app.use('/api/auth', createAuthRouter(authController, authenticate));
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);
 
-  // Keep references accessible to route wiring helpers if needed
   app.locals.db = db;
-  app.locals.jwtSecret = jwtSecret;
-  app.locals.jwtExpiresIn = jwtExpiresIn;
 
   return app;
 }
